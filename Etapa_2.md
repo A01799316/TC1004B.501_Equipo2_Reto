@@ -12,7 +12,7 @@
 
 ---
 
-## 🛠️ Montaje del Circuito y Prueba de Sensores
+## 1. Montaje del Circuito y Prueba de Sensores
 
 El montaje del prototipo integra los siguientes componentes conectados al **ESP32**:
 
@@ -41,7 +41,7 @@ Este bajo nivel de ruido puede atribuirse a:
 
 ---
 
-## 💻 Código Fuente de Referencia (Sketch Arduino)
+## 2. Código Fuente de Referencia (Sketch Arduino)
 
 ```cpp
 #include <Wire.h>
