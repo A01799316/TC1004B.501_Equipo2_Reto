@@ -1,14 +1,14 @@
-# Actividad: Cierre de ETAPA 3 del RETO
+# TC1004B.501 Implementación de Internet de las Cosas
+**Cierre Reto Etapa 3 — Esquema de Datos JSON y Comunicación MQTT**
 
-**Institución:** Tecnológico de Monterrey  
-**Materia:** TC1004B.501 Implementación de internet de las cosas  
-**Profesor:** David Higuera Rosales  
-**Fecha:** 27 de noviembre del 2026  
-
-**Integrantes:**
-* Nazaret Rayas Chávez — `A01798718`
-* Miguel Ángel De la Peña Jiménez — `A01799316`
-* Juan Pablo Amezcua Arroyo — `A01799531`
+* **Equipo 2:**
+* Nazaret Rayas Chávez (A01798718)
+* Miguel Ángel De la Peña Jiménez (A01799316)
+* Juan Pablo Amezcua Arroyo (A01799531)
+* **Profesor:**
+* David Higuera Rosales
+* **Institución:**
+* Tecnológico de Monterrey, Campus Estado de México
 
 ---
 
