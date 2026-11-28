@@ -1,0 +1,4 @@
+# Vitalia · protege los archivos de la API que no son endpoints (Apache 2.4 / XAMPP)
+<FilesMatch "^(config(\.example)?|schema|connection|notification_status)\.php$">
+    Require all denied
+</FilesMatch>

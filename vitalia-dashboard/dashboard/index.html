@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vitalia · Monitoreo de salud y movimiento</title>
+  <meta name="description" content="Vitalia: dashboard educativo para monitorear frecuencia cardíaca, oxigenación, temperatura y movimiento de adultos mayores con un dispositivo IoT.">
+  <meta name="theme-color" content="#0E7490">
+  <link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
+  <link rel="preload" href="vendor/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <!-- ===== Encabezado: identidad, adulto mayor, estado del dispositivo ===== -->
+  <header class="app-header">
+    <div class="container header-inner">
+      <a class="brand" href="#resumen" aria-label="Vitalia — ir al resumen">
+        <img class="brand-logo" src="../assets/logo.svg" alt="" width="36" height="36">
+        <span class="brand-text">
+          <strong>Vitalia</strong>
+          <span>Monitoreo de salud y movimiento</span>
+        </span>
+      </a>
+
+      <div class="patient-picker">
+        <label for="select-paciente">Adulto mayor</label>
+        <select id="select-paciente" disabled>
+          <option>Cargando…</option>
+        </select>
+      </div>
+
+      <div class="header-status">
+        <div id="reception" class="reception is-loading" role="status">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="reception-text">Conectando…</span>
+        </div>
+        <div class="last-measurement">
+          <span class="label">Última medición</span>
+          <time id="last-measurement">—</time>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="btn-refresh" class="icon-btn" aria-label="Actualizar datos ahora" title="Actualizar datos ahora">
+          <span data-icon="refresh-cw"></span>
+        </button>
+        <div class="popover-wrap">
+          <button type="button" id="btn-sound" class="icon-btn" aria-label="Sonido de alertas" title="Sonido de alertas nuevas" aria-haspopup="dialog" aria-expanded="false" aria-controls="sound-panel">
+            <span data-icon="volume-2"></span>
+          </button>
+          <div id="sound-panel" class="popover" role="dialog" aria-labelledby="sound-title" hidden>
+            <h2 class="popover-title" id="sound-title">Sonido de alertas nuevas</h2>
+            <label class="switch-row" for="sound-enabled">
+              <input type="checkbox" id="sound-enabled">
+              <span>Reproducir sonido</span>
+            </label>
+            <div class="field">
+              <label for="sound-volume">Volumen</label>
+              <input type="range" id="sound-volume" min="0" max="100" step="5" aria-describedby="sound-help">
+            </div>
+            <div class="field">
+              <label for="sound-tone">Tono</label>
+              <select id="sound-tone">
+                <option value="suave">Suave</option>
+                <option value="doble">Doble</option>
+                <option value="urgente">Urgente</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="sound-test"><span data-icon="play"></span>Probar sonido</button>
+            <p class="field-help" id="sound-help">Se recuerda en este navegador. Algunos navegadores solo reproducen sonido después de que hagas clic en la página.</p>
+          </div>
+        </div>
+        <button type="button" id="btn-bell" class="icon-btn" aria-label="Alertas pendientes" title="Ver alertas pendientes">
+          <span data-icon="bell"></span>
+          <span class="badge" id="bell-badge" hidden>0</span>
+        </button>
+      </div>
+    </div>
+    <div class="mode-row">
+      <div class="container" id="mode-badges"></div>
+    </div>
+  </header>
+
+  <!-- ===== Navegación entre secciones ===== -->
+  <nav class="app-nav" aria-label="Secciones del dashboard">
+    <ul class="container nav-inner">
+      <li><a href="#resumen" data-view="resumen"><span data-icon="layout-dashboard"></span><span class="nav-label">Resumen</span></a></li>
+      <li><a href="#graficas" data-view="graficas"><span data-icon="chart-line"></span><span class="nav-label">Gráficas</span></a></li>
+      <li><a href="#historial" data-view="historial"><span data-icon="history"></span><span class="nav-label">Historial</span></a></li>
+      <li><a href="#alertas" data-view="alertas"><span data-icon="triangle-alert"></span><span class="nav-label">Alertas</span><span class="nav-count" id="nav-alert-count" hidden></span></a></li>
+      <li><a href="#cuidadores" data-view="cuidadores"><span data-icon="users"></span><span class="nav-label">Cuidadores</span></a></li>
+    </ul>
+  </nav>
+
+  <!-- ===== Avisos globales (errores de conexión, dispositivo sin datos) ===== -->
+  <div class="container" id="banner-area"></div>
+
+  <main id="contenido" class="container main">
+    <noscript><div class="banner banner-alert">Vitalia necesita JavaScript para mostrar los datos.</div></noscript>
+
+    <!-- A · Resumen general -->
+    <section id="vista-resumen" class="view" aria-labelledby="titulo-resumen">
+      <h1 id="titulo-resumen" class="view-title" tabindex="-1">Resumen general</h1>
+
+      <div id="patient-card" class="card patient-card" aria-live="off"></div>
+
+      <h2 class="section-title">Mediciones más recientes</h2>
+      <div class="monitor-grid" id="monitor-grid">
+        <article class="card metric" id="card-hr" aria-labelledby="card-hr-title"></article>
+        <article class="card metric" id="card-spo2" aria-labelledby="card-spo2-title"></article>
+        <article class="card metric" id="card-temp" aria-labelledby="card-temp-title"></article>
+        <article class="card metric" id="card-move" aria-labelledby="card-move-title"></article>
+      </div>
+      <p class="hint" id="thresholds-hint"></p>
+
+      <div class="two-col">
+        <section class="card" id="device-card" aria-labelledby="device-title"></section>
+        <section class="card" id="recent-alerts-card" aria-labelledby="recent-alerts-title"></section>
+      </div>
+    </section>
+
+    <!-- C · Gráficas -->
+    <section id="vista-graficas" class="view" aria-labelledby="titulo-graficas" hidden>
+      <div class="view-head">
+        <h1 id="titulo-graficas" class="view-title" tabindex="-1">Gráficas de mediciones</h1>
+        <p class="view-sub" id="graficas-sub"></p>
+      </div>
+
+      <div class="card chart-card">
+        <div class="chart-controls">
+          <div class="segmented" role="group" aria-label="Medición a graficar" id="seg-metric">
+            <button type="button" data-metric="frecuenciaCardiaca" aria-pressed="true">Frecuencia cardíaca</button>
+            <button type="button" data-metric="spo2" aria-pressed="false">Oxigenación (SpO₂)</button>
+            <button type="button" data-metric="temperatura" aria-pressed="false">Temperatura</button>
+          </div>
+          <div class="segmented" role="group" aria-label="Periodo" id="seg-period">
+            <button type="button" data-period="hora" aria-pressed="true">Última hora</button>
+            <button type="button" data-period="dia" aria-pressed="false">24 horas</button>
+            <button type="button" data-period="semana" aria-pressed="false">7 días</button>
+          </div>
+        </div>
+
+        <dl class="chart-stats" id="chart-stats"></dl>
+
+        <div class="chart-wrap" id="chart-wrap">
+          <canvas id="chart-main" role="img" aria-label="Gráfica de mediciones"></canvas>
+          <div class="chart-overlay" id="chart-overlay" hidden></div>
+        </div>
+        <p class="chart-note" id="chart-note"></p>
+      </div>
+    </section>
+
+    <!-- D · Historial -->
+    <section id="vista-historial" class="view" aria-labelledby="titulo-historial" hidden>
+      <div class="view-head">
+        <h1 id="titulo-historial" class="view-title" tabindex="-1">Historial de mediciones</h1>
+        <p class="view-sub">Consulta mediciones anteriores y expórtalas a CSV.</p>
+      </div>
+
+      <form id="form-historial" class="card filters" novalidate>
+        <div class="field">
+          <label for="h-from">Fecha inicial</label>
+          <input type="date" id="h-from" name="from" required aria-describedby="h-error">
+        </div>
+        <div class="field">
+          <label for="h-to">Fecha final</label>
+          <input type="date" id="h-to" name="to" required aria-describedby="h-error">
+        </div>
+        <div class="field">
+          <label for="h-sensor">Tipo de sensor</label>
+          <select id="h-sensor" name="sensor">
+            <option value="all">Todos los sensores</option>
+            <option value="ritmocardiaco">Frecuencia cardíaca y SpO₂</option>
+            <option value="temperatura">Temperatura</option>
+            <option value="movimiento">Movimiento</option>
+          </select>
+        </div>
+        <div class="field">
+          <span class="field-label" id="h-paciente-label">Adulto mayor</span>
+          <output class="static-field" id="h-paciente" aria-labelledby="h-paciente-label">—</output>
+          <span class="field-help">Se cambia en el selector superior.</span>
+        </div>
+        <div class="filters-actions">
+          <button type="submit" class="btn btn-primary"><span data-icon="search"></span>Consultar</button>
+          <button type="button" class="btn btn-ghost" id="h-reset">Últimos 7 días</button>
+        </div>
+        <p class="field-error" id="h-error" role="alert" hidden></p>
+      </form>
+
+      <div id="h-results" class="stack" aria-live="polite"></div>
+    </section>
+
+    <!-- E · Alertas -->
+    <section id="vista-alertas" class="view" aria-labelledby="titulo-alertas" hidden>
+      <div class="view-head">
+        <h1 id="titulo-alertas" class="view-title" tabindex="-1">Alertas</h1>
+        <p class="view-sub" id="alertas-sub"></p>
+      </div>
+
+      <p class="hint hint-top" id="alertas-nota"></p>
+
+      <div class="card filters filters-alerts">
+        <div class="field">
+          <label for="a-sensor">Sensor</label>
+          <select id="a-sensor">
+            <option value="">Todos</option>
+            <option value="ritmocardiaco">Frecuencia cardíaca y SpO₂</option>
+            <option value="temperatura">Temperatura</option>
+            <option value="movimiento">Movimiento</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="a-estado">Estado de revisión</label>
+          <select id="a-estado"><option value="">Todos</option></select>
+        </div>
+        <div class="field">
+          <label for="a-from">Desde</label>
+          <input type="date" id="a-from">
+        </div>
+        <div class="field">
+          <label for="a-to">Hasta</label>
+          <input type="date" id="a-to">
+        </div>
+        <div class="filters-actions filters-actions-alerts">
+          <span id="alert-pending-summary" class="pending-summary" role="status">—</span>
+          <button type="button" class="btn btn-secondary" id="a-export"><span data-icon="download"></span>Exportar CSV</button>
+          <button type="button" class="btn btn-ghost" id="a-simulate" hidden><span data-icon="bell-ring"></span>Simular alerta nueva (demo)</button>
+        </div>
+      </div>
+
+      <div id="alerts-list" aria-live="polite"></div>
+    </section>
+
+    <!-- F · Cuidadores -->
+    <section id="vista-cuidadores" class="view" aria-labelledby="titulo-cuidadores" hidden>
+      <div class="view-head">
+        <h1 id="titulo-cuidadores" class="view-title" tabindex="-1">Cuidadores</h1>
+        <p class="view-sub" id="cuidadores-sub"></p>
+      </div>
+      <div id="caregivers-list"></div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container">
+      <p><strong>Prototipo educativo.</strong> Las mediciones y los colores de estado son orientativos y se basan en límites configurables; no constituyen un diagnóstico clínico validado. Ante una emergencia, contacta a los servicios médicos.</p>
+      <p class="footer-mode" id="footer-mode"></p>
+    </div>
+  </footer>
+
+  <div class="alert-toasts" id="alert-toasts" aria-label="Alertas nuevas"></div>
+  <div class="toast-region" id="toast-region" role="status" aria-live="polite"></div>
+
+  <script src="vendor/chart.umd.min.js"></script>
+  <script src="vendor/chartjs-adapter-date-fns.bundle.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/data-service.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

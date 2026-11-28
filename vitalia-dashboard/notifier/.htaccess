@@ -1,0 +1,3 @@
+# Vitalia · el servicio de notificaciones es SOLO de línea de comandos: nada de esta carpeta debe servirse por web.
+# (Apache 2.4 / XAMPP). Las vistas previas de notifier/outbox/*.html se abren desde el Explorador de archivos.
+Require all denied

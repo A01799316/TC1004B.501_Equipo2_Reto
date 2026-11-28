@@ -1,0 +1,28 @@
+# ---- Credenciales y configuración local: NUNCA subir a GitHub ----
+api/config.php
+notifier/config.php
+.env
+.env.*
+*.local.php
+
+# ---- Generados al ejecutar el servicio de notificaciones (registro de envíos, logs, vistas previas) ----
+notifier/storage/*
+notifier/logs/*
+notifier/outbox/*
+!notifier/storage/.gitkeep
+!notifier/logs/.gitkeep
+!notifier/outbox/.gitkeep
+
+# ---- Datos de prueba generados (se recrean con tools/generate-mock-data.mjs) ----
+database/vitalia_test_seed.sql
+
+# ---- Sistema, editor y herramientas ----
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+.claude/
+node_modules/
+*.log
+*.tmp
